@@ -95,6 +95,16 @@ then the `token` key in the config file.
 
 > Storing a token here is convenient but keep the file private (`chmod 600`).
 
+## Shell completion
+
+`gh-awards` can print completion scripts for bash, zsh and PowerShell:
+
+```console
+$ gh-awards completion bash > ~/.gh-awards.bash   # then source it
+$ gh-awards completion zsh > "${fpath[1]}/_gh-awards"
+$ gh-awards completion powershell | Out-String | Invoke-Expression
+```
+
 ## Development
 
 Run the tests with:

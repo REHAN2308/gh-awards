@@ -15,6 +15,7 @@ from .api import (
     fetch_user,
 )
 from .cache import default_cache_dir
+from .completions import SHELLS, script_for
 from .config import load_config, resolve_token
 from .data import (
     BADGES,
@@ -182,6 +183,11 @@ def cmd_check(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_completion(args: argparse.Namespace) -> int:
+    print(script_for(args.shell))
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="gh-awards",
@@ -245,6 +251,13 @@ def build_parser() -> argparse.ArgumentParser:
         help="GitHub token (otherwise GITHUB_TOKEN, GH_TOKEN, then the config file)",
     )
     check_parser.set_defaults(func=cmd_check)
+
+    completion_parser = subparsers.add_parser(
+        "completion",
+        help="print a shell completion script",
+    )
+    completion_parser.add_argument("shell", choices=SHELLS, help="target shell")
+    completion_parser.set_defaults(func=cmd_completion)
     return parser
 
 
