@@ -116,6 +116,14 @@ $ python -m unittest discover -s tests -t .
 The `-t .` flag keeps the repository root on `sys.path` so the `gh_awards`
 package can be imported without installing it first.
 
+Measure coverage with:
+
+```console
+$ pip install -e .[dev]
+$ coverage run -m unittest discover -s tests -t .
+$ coverage report
+```
+
 ## License
 
 MIT
