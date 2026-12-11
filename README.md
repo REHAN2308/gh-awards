@@ -90,6 +90,9 @@ Defaults can live in `~/.gh-awards.json`:
 
 Override the location with `check --config PATH` or `GH_AWARDS_CONFIG`.
 
+Tokens are resolved in this order: `--token`, then `GITHUB_TOKEN` / `GH_TOKEN`,
+then the `token` key in the config file.
+
 > Storing a token here is convenient but keep the file private (`chmod 600`).
 
 ## Development

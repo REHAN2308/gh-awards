@@ -15,7 +15,7 @@ from .api import (
     fetch_user,
 )
 from .cache import default_cache_dir
-from .config import load_config
+from .config import load_config, resolve_token
 from .data import (
     BADGES,
     Badge,
@@ -135,7 +135,7 @@ def _bar_target(count: int, badge: Badge) -> int:
 
 def cmd_check(args: argparse.Namespace) -> int:
     config = load_config(args.config)
-    token = config.get("token")
+    token = resolve_token(args.token, config)
     if args.cache is not None:
         ttl = float(args.cache)
     else:
@@ -238,6 +238,11 @@ def build_parser() -> argparse.ArgumentParser:
         "--config",
         metavar="PATH",
         help="path to a JSON config file (default: ~/.gh-awards.json)",
+    )
+    check_parser.add_argument(
+        "--token",
+        metavar="TOKEN",
+        help="GitHub token (otherwise GITHUB_TOKEN, GH_TOKEN, then the config file)",
     )
     check_parser.set_defaults(func=cmd_check)
     return parser
