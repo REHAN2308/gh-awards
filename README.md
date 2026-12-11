@@ -56,8 +56,11 @@ $ python -m gh_awards check octocat
 Run the tests with:
 
 ```console
-$ python -m unittest discover -s tests
+$ python -m unittest discover -s tests -t .
 ```
+
+The `-t .` flag keeps the repository root on `sys.path` so the `gh_awards`
+package can be imported without installing it first.
 
 ## License
 
