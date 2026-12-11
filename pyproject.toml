@@ -12,8 +12,20 @@ license = { text = "MIT" }
 authors = [{ name = "Rehan Hussain" }]
 keywords = ["github", "achievements", "badges", "cli"]
 
+[project.optional-dependencies]
+dev = ["coverage[toml]>=7"]
+
 [project.scripts]
 gh-awards = "gh_awards.cli:main"
 
 [tool.setuptools]
 packages = ["gh_awards"]
+
+[tool.coverage.run]
+source = ["gh_awards"]
+branch = true
+
+[tool.coverage.report]
+show_missing = true
+skip_covered = true
+exclude_lines = ["if __name__ == \"__main__\":"]
