@@ -58,6 +58,12 @@ $ python -m gh_awards list --json
 $ python -m gh_awards check octocat --json
 ```
 
+`list` can also emit a Markdown table, handy for READMEs:
+
+```console
+$ python -m gh_awards list --markdown
+```
+
 ## Development
 
 Run the tests with:
