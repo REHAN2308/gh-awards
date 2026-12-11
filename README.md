@@ -51,6 +51,13 @@ $ export GITHUB_TOKEN=ghp_xxx # macOS / Linux
 $ python -m gh_awards check octocat
 ```
 
+Both commands support machine-readable JSON:
+
+```console
+$ python -m gh_awards list --json
+$ python -m gh_awards check octocat --json
+```
+
 ## Development
 
 Run the tests with:

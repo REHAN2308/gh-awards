@@ -121,3 +121,17 @@ def next_threshold(count: int, tiers: tuple[int, ...]) -> int | None:
         if count < threshold:
             return threshold
     return None
+
+
+def badge_to_dict(badge: Badge) -> dict:
+    """Return a JSON-serialisable representation of ``badge``."""
+
+    return {
+        "key": badge.key,
+        "name": badge.name,
+        "emoji": badge.emoji,
+        "description": badge.description,
+        "tiers": list(badge.tiers),
+        "unit": badge.unit,
+        "self_earnable": badge.self_earnable,
+    }
