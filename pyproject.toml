@@ -13,13 +13,20 @@ authors = [{ name = "Rehan Hussain" }]
 keywords = ["github", "achievements", "badges", "cli"]
 
 [project.optional-dependencies]
-dev = ["coverage[toml]>=7"]
+dev = ["coverage[toml]>=7", "ruff>=0.5"]
 
 [project.scripts]
 gh-awards = "gh_awards.cli:main"
 
 [tool.setuptools]
 packages = ["gh_awards"]
+
+[tool.ruff]
+line-length = 88
+target-version = "py39"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
 
 [tool.coverage.run]
 source = ["gh_awards"]

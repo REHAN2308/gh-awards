@@ -105,6 +105,11 @@ $ gh-awards completion zsh > "${fpath[1]}/_gh-awards"
 $ gh-awards completion powershell | Out-String | Invoke-Expression
 ```
 
+## Documentation
+
+- [Usage guide](docs/usage.md) — every command and flag
+- [Contributing](CONTRIBUTING.md) — local setup and guidelines
+
 ## Development
 
 Run the tests with:
