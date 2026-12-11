@@ -114,6 +114,23 @@ def format_progress(badge: Badge, count: int) -> str:
     )
 
 
+def render_bar(count: int, target: int, width: int = 20) -> str:
+    """Render a simple ASCII progress bar."""
+
+    if target <= 0:
+        filled = width
+    else:
+        filled = max(0, min(width, round(width * count / target)))
+    return "\u2588" * filled + "\u2591" * (width - filled)
+
+
+def _bar_target(count: int, badge: Badge) -> int:
+    threshold = next_threshold(count, badge.tiers)
+    if threshold is not None:
+        return threshold
+    return badge.tiers[-1] if badge.tiers else 0
+
+
 def cmd_check(args: argparse.Namespace) -> int:
     try:
         user = fetch_user(args.username)
@@ -136,8 +153,12 @@ def cmd_check(args: argparse.Namespace) -> int:
         return 0
     print(f"{login} \u2014 {public_repos} public repos")
     print()
-    print(format_progress(badge_by_key("pull-shark"), merged))
-    print(format_progress(badge_by_key("starstruck"), stars))
+    pull_shark = badge_by_key("pull-shark")
+    starstruck = badge_by_key("starstruck")
+    print(format_progress(pull_shark, merged))
+    print("   " + render_bar(merged, _bar_target(merged, pull_shark)))
+    print(format_progress(starstruck, stars))
+    print("   " + render_bar(stars, _bar_target(stars, starstruck)))
     print()
     print(
         "Quickdraw, YOLO and Galaxy Brain are not exposed by the API; "
