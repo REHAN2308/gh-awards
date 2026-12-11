@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import json
 import sys
 from typing import Optional, Sequence
 
@@ -13,7 +14,14 @@ from .api import (
     fetch_merged_pull_requests,
     fetch_user,
 )
-from .data import BADGES, Badge, badge_by_key, level_for, next_threshold
+from .data import (
+    BADGES,
+    Badge,
+    badge_by_key,
+    badge_to_dict,
+    level_for,
+    next_threshold,
+)
 
 _TIER_NAMES = {0: "locked", 1: "bronze", 2: "silver", 3: "gold", 4: "platinum"}
 
@@ -57,6 +65,9 @@ def format_badge(badge: Badge) -> str:
 
 
 def cmd_list(args: argparse.Namespace) -> int:
+    if args.json:
+        print(json.dumps([badge_to_dict(badge) for badge in BADGES], indent=2))
+        return 0
     for badge in BADGES:
         print(format_badge(badge))
         print()
@@ -89,6 +100,15 @@ def cmd_check(args: argparse.Namespace) -> int:
 
     login = user.get("login", args.username)
     public_repos = user.get("public_repos", 0)
+    if args.json:
+        payload = {
+            "login": login,
+            "public_repos": public_repos,
+            "pull_shark": merged,
+            "starstruck": stars,
+        }
+        print(json.dumps(payload, indent=2))
+        return 0
     print(f"{login} \u2014 {public_repos} public repos")
     print()
     print(format_progress(badge_by_key("pull-shark"), merged))
@@ -114,6 +134,7 @@ def build_parser() -> argparse.ArgumentParser:
     subparsers = parser.add_subparsers(dest="command", required=True)
 
     list_parser = subparsers.add_parser("list", help="list every badge and its tiers")
+    list_parser.add_argument("--json", action="store_true", help="emit JSON")
     list_parser.set_defaults(func=cmd_list)
 
     check_parser = subparsers.add_parser(
@@ -121,6 +142,7 @@ def build_parser() -> argparse.ArgumentParser:
         help="check measurable badge progress for a GitHub user",
     )
     check_parser.add_argument("username", help="GitHub username to inspect")
+    check_parser.add_argument("--json", action="store_true", help="emit JSON")
     check_parser.set_defaults(func=cmd_check)
     return parser
 
