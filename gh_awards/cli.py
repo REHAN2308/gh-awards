@@ -15,6 +15,7 @@ from .api import (
     fetch_user,
 )
 from .cache import default_cache_dir
+from .config import load_config
 from .data import (
     BADGES,
     Badge,
@@ -133,14 +134,23 @@ def _bar_target(count: int, badge: Badge) -> int:
 
 
 def cmd_check(args: argparse.Namespace) -> int:
-    cache_dir = default_cache_dir() if args.cache else None
-    ttl = float(args.cache or 0)
+    config = load_config(args.config)
+    token = config.get("token")
+    if args.cache is not None:
+        ttl = float(args.cache)
+    else:
+        ttl = float(config.get("cache_ttl", 0) or 0)
+    cache_dir = default_cache_dir() if ttl > 0 else None
     try:
-        user = fetch_user(args.username, cache_dir=cache_dir, ttl=ttl)
-        merged = fetch_merged_pull_requests(
-            args.username, cache_dir=cache_dir, ttl=ttl
+        user = fetch_user(
+            args.username, token=token, cache_dir=cache_dir, ttl=ttl
         )
-        stars = fetch_max_repo_stars(args.username, cache_dir=cache_dir, ttl=ttl)
+        merged = fetch_merged_pull_requests(
+            args.username, token=token, cache_dir=cache_dir, ttl=ttl
+        )
+        stars = fetch_max_repo_stars(
+            args.username, token=token, cache_dir=cache_dir, ttl=ttl
+        )
     except GitHubError as error:
         print(f"error: {error}", file=sys.stderr)
         return 1
@@ -223,6 +233,11 @@ def build_parser() -> argparse.ArgumentParser:
         const=300,
         metavar="SECONDS",
         help="cache API responses for SECONDS (default: 300)",
+    )
+    check_parser.add_argument(
+        "--config",
+        metavar="PATH",
+        help="path to a JSON config file (default: ~/.gh-awards.json)",
     )
     check_parser.set_defaults(func=cmd_check)
     return parser

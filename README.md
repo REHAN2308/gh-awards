@@ -79,6 +79,19 @@ $ python -m gh_awards check octocat --cache        # 300 second TTL
 $ python -m gh_awards check octocat --cache 3600   # custom TTL
 ```
 
+Defaults can live in `~/.gh-awards.json`:
+
+```json
+{
+  "token": "ghp_xxx",
+  "cache_ttl": 3600
+}
+```
+
+Override the location with `check --config PATH` or `GH_AWARDS_CONFIG`.
+
+> Storing a token here is convenient but keep the file private (`chmod 600`).
+
 ## Development
 
 Run the tests with:
