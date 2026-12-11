@@ -42,3 +42,25 @@ def get(config: dict, key: str, default: Any = None) -> Any:
     """Return ``config[key]`` or ``default`` when the key is absent."""
 
     return config.get(key, default)
+
+
+def resolve_token(
+    cli_token: Optional[str] = None,
+    config: Optional[dict] = None,
+    environ: Optional[dict] = None,
+) -> Optional[str]:
+    """Resolve a GitHub token using a documented precedence order.
+
+    Order: explicit CLI value, then ``GITHUB_TOKEN``/``GH_TOKEN`` from the
+    environment, then the ``token`` key from the config file.
+    """
+
+    if cli_token:
+        return cli_token
+    environ = environ or os.environ
+    env_token = environ.get("GITHUB_TOKEN") or environ.get("GH_TOKEN")
+    if env_token:
+        return env_token
+    if config:
+        return config.get("token")
+    return None
