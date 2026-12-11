@@ -7,7 +7,15 @@ import sys
 from typing import Optional, Sequence
 
 from . import __version__
-from .data import BADGES, Badge
+from .api import (
+    GitHubError,
+    fetch_max_repo_stars,
+    fetch_merged_pull_requests,
+    fetch_user,
+)
+from .data import BADGES, Badge, badge_by_key, level_for, next_threshold
+
+_TIER_NAMES = {0: "locked", 1: "bronze", 2: "silver", 3: "gold", 4: "platinum"}
 
 
 def _configure_output() -> None:
@@ -55,6 +63,44 @@ def cmd_list(args: argparse.Namespace) -> int:
     return 0
 
 
+def format_progress(badge: Badge, count: int) -> str:
+    """Render measured progress toward a tiered badge."""
+
+    level = level_for(count, badge.tiers)
+    status = _TIER_NAMES.get(level, f"tier {level}")
+    threshold = next_threshold(count, badge.tiers)
+    headline = f"{badge.emoji} {badge.name}"
+    if threshold is None:
+        return f"{headline}: {count} {badge.unit} \u2014 {status}, maxed"
+    return (
+        f"{headline}: {count}/{threshold} {badge.unit} \u2014 {status} "
+        f"(next tier at {threshold})"
+    )
+
+
+def cmd_check(args: argparse.Namespace) -> int:
+    try:
+        user = fetch_user(args.username)
+        merged = fetch_merged_pull_requests(args.username)
+        stars = fetch_max_repo_stars(args.username)
+    except GitHubError as error:
+        print(f"error: {error}", file=sys.stderr)
+        return 1
+
+    login = user.get("login", args.username)
+    public_repos = user.get("public_repos", 0)
+    print(f"{login} \u2014 {public_repos} public repos")
+    print()
+    print(format_progress(badge_by_key("pull-shark"), merged))
+    print(format_progress(badge_by_key("starstruck"), stars))
+    print()
+    print(
+        "Quickdraw, YOLO and Galaxy Brain are not exposed by the API; "
+        "check them on your profile."
+    )
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="gh-awards",
@@ -69,6 +115,13 @@ def build_parser() -> argparse.ArgumentParser:
 
     list_parser = subparsers.add_parser("list", help="list every badge and its tiers")
     list_parser.set_defaults(func=cmd_list)
+
+    check_parser = subparsers.add_parser(
+        "check",
+        help="check measurable badge progress for a GitHub user",
+    )
+    check_parser.add_argument("username", help="GitHub username to inspect")
+    check_parser.set_defaults(func=cmd_check)
     return parser
 
 
