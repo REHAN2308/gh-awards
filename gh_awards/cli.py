@@ -64,9 +64,23 @@ def format_badge(badge: Badge) -> str:
     return "\n".join(lines)
 
 
+def format_markdown_table(badges: Sequence[Badge]) -> str:
+    """Render badges as a GitHub-flavoured Markdown table."""
+
+    lines = ["| Badge | Tiers | Self-earnable |", "|---|---|---|"]
+    for badge in badges:
+        tiers = _format_tiers(badge) if badge.tiers else "single level"
+        earnable = "yes" if badge.self_earnable else "no"
+        lines.append(f"| {badge.emoji} {badge.name} | {tiers} | {earnable} |")
+    return "\n".join(lines)
+
+
 def cmd_list(args: argparse.Namespace) -> int:
     if args.json:
         print(json.dumps([badge_to_dict(badge) for badge in BADGES], indent=2))
+        return 0
+    if args.markdown:
+        print(format_markdown_table(BADGES))
         return 0
     for badge in BADGES:
         print(format_badge(badge))
@@ -134,7 +148,13 @@ def build_parser() -> argparse.ArgumentParser:
     subparsers = parser.add_subparsers(dest="command", required=True)
 
     list_parser = subparsers.add_parser("list", help="list every badge and its tiers")
-    list_parser.add_argument("--json", action="store_true", help="emit JSON")
+    list_output = list_parser.add_mutually_exclusive_group()
+    list_output.add_argument("--json", action="store_true", help="emit JSON")
+    list_output.add_argument(
+        "--markdown",
+        action="store_true",
+        help="emit a Markdown table",
+    )
     list_parser.set_defaults(func=cmd_list)
 
     check_parser = subparsers.add_parser(
