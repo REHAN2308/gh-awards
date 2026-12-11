@@ -14,6 +14,7 @@ from .api import (
     fetch_merged_pull_requests,
     fetch_user,
 )
+from .cache import default_cache_dir
 from .data import (
     BADGES,
     Badge,
@@ -132,10 +133,14 @@ def _bar_target(count: int, badge: Badge) -> int:
 
 
 def cmd_check(args: argparse.Namespace) -> int:
+    cache_dir = default_cache_dir() if args.cache else None
+    ttl = float(args.cache or 0)
     try:
-        user = fetch_user(args.username)
-        merged = fetch_merged_pull_requests(args.username)
-        stars = fetch_max_repo_stars(args.username)
+        user = fetch_user(args.username, cache_dir=cache_dir, ttl=ttl)
+        merged = fetch_merged_pull_requests(
+            args.username, cache_dir=cache_dir, ttl=ttl
+        )
+        stars = fetch_max_repo_stars(args.username, cache_dir=cache_dir, ttl=ttl)
     except GitHubError as error:
         print(f"error: {error}", file=sys.stderr)
         return 1
@@ -211,6 +216,14 @@ def build_parser() -> argparse.ArgumentParser:
     )
     check_parser.add_argument("username", help="GitHub username to inspect")
     check_parser.add_argument("--json", action="store_true", help="emit JSON")
+    check_parser.add_argument(
+        "--cache",
+        type=int,
+        nargs="?",
+        const=300,
+        metavar="SECONDS",
+        help="cache API responses for SECONDS (default: 300)",
+    )
     check_parser.set_defaults(func=cmd_check)
     return parser
 

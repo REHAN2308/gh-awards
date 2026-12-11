@@ -72,6 +72,13 @@ $ python -m gh_awards list --needs-others
 $ python -m gh_awards list --tiered
 ```
 
+`check` can cache API responses so repeated runs don't burn rate limit:
+
+```console
+$ python -m gh_awards check octocat --cache        # 300 second TTL
+$ python -m gh_awards check octocat --cache 3600   # custom TTL
+```
+
 ## Development
 
 Run the tests with:

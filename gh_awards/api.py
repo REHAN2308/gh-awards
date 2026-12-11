@@ -6,7 +6,10 @@ import json
 import os
 import urllib.error
 import urllib.request
-from typing import Any, Optional
+from pathlib import Path
+from typing import Any, Optional, Union
+
+from . import cache
 
 API_ROOT = "https://api.github.com"
 USER_AGENT = "gh-awards"
@@ -20,11 +23,23 @@ def _resolve_token(token: Optional[str]) -> Optional[str]:
     return token or os.environ.get("GITHUB_TOKEN") or os.environ.get("GH_TOKEN")
 
 
-def get_json(path: str, token: Optional[str] = None) -> Any:
+def get_json(
+    path: str,
+    token: Optional[str] = None,
+    cache_dir: Optional[Union[str, Path]] = None,
+    ttl: float = 0.0,
+) -> Any:
     """Fetch and decode a GitHub REST ``path``.
 
-    ``path`` must start with a slash, for example ``/users/octocat``.
+    ``path`` must start with a slash, for example ``/users/octocat``. When
+    ``cache_dir`` and a positive ``ttl`` are given, fresh cached responses are
+    reused and successful responses are written back to the cache.
     """
+
+    if cache_dir is not None and ttl > 0:
+        cached = cache.load(path, cache_dir, ttl)
+        if cached is not None:
+            return cached
 
     request = urllib.request.Request(
         API_ROOT + path,
@@ -39,7 +54,7 @@ def get_json(path: str, token: Optional[str] = None) -> Any:
 
     try:
         with urllib.request.urlopen(request, timeout=30) as response:
-            return json.load(response)
+            data = json.load(response)
     except urllib.error.HTTPError as error:
         if error.code == 404:
             raise GitHubError(f"not found: {path}") from None
@@ -51,31 +66,57 @@ def get_json(path: str, token: Optional[str] = None) -> Any:
     except urllib.error.URLError as error:
         raise GitHubError(f"network error: {error.reason}") from None
 
+    if cache_dir is not None:
+        cache.save(path, data, cache_dir)
+    return data
 
-def fetch_user(username: str, token: Optional[str] = None) -> dict:
+
+def fetch_user(
+    username: str,
+    token: Optional[str] = None,
+    cache_dir: Optional[Union[str, Path]] = None,
+    ttl: float = 0.0,
+) -> dict:
     """Return the public profile for ``username``."""
 
-    return get_json(f"/users/{username}", token)
+    return get_json(f"/users/{username}", token, cache_dir, ttl)
 
 
-def fetch_merged_pull_requests(username: str, token: Optional[str] = None) -> int:
+def fetch_merged_pull_requests(
+    username: str,
+    token: Optional[str] = None,
+    cache_dir: Optional[Union[str, Path]] = None,
+    ttl: float = 0.0,
+) -> int:
     """Return how many merged pull requests ``username`` has authored."""
 
     data = get_json(
         f"/search/issues?q=is:pr+is:merged+author:{username}&per_page=1",
         token,
+        cache_dir,
+        ttl,
     )
     return int(data.get("total_count", 0))
 
 
-def fetch_max_repo_stars(username: str, token: Optional[str] = None) -> int:
+def fetch_max_repo_stars(
+    username: str,
+    token: Optional[str] = None,
+    cache_dir: Optional[Union[str, Path]] = None,
+    ttl: float = 0.0,
+) -> int:
     """Return the star count of the user's most-starred repository.
 
     The list endpoint returns at most 100 repositories per page; this keeps the
     request budget small by only looking at the first page.
     """
 
-    repos = get_json(f"/users/{username}/repos?per_page=100&sort=pushed", token)
+    repos = get_json(
+        f"/users/{username}/repos?per_page=100&sort=pushed",
+        token,
+        cache_dir,
+        ttl,
+    )
     if not isinstance(repos, list):
         return 0
     return max((int(repo.get("stargazers_count", 0)) for repo in repos), default=0)
