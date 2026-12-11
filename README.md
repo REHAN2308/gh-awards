@@ -64,6 +64,14 @@ $ python -m gh_awards check octocat --json
 $ python -m gh_awards list --markdown
 ```
 
+Filter the catalog to what you can realistically earn:
+
+```console
+$ python -m gh_awards list --self-earnable
+$ python -m gh_awards list --needs-others
+$ python -m gh_awards list --tiered
+```
+
 ## Development
 
 Run the tests with:

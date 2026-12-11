@@ -21,6 +21,7 @@ from .data import (
     badge_to_dict,
     level_for,
     next_threshold,
+    select_badges,
 )
 
 _TIER_NAMES = {0: "locked", 1: "bronze", 2: "silver", 3: "gold", 4: "platinum"}
@@ -76,13 +77,23 @@ def format_markdown_table(badges: Sequence[Badge]) -> str:
 
 
 def cmd_list(args: argparse.Namespace) -> int:
+    self_earnable = None
+    if args.self_earnable:
+        self_earnable = True
+    elif args.needs_others:
+        self_earnable = False
+    badges = select_badges(
+        BADGES,
+        self_earnable=self_earnable,
+        tiered=True if args.tiered else None,
+    )
     if args.json:
-        print(json.dumps([badge_to_dict(badge) for badge in BADGES], indent=2))
+        print(json.dumps([badge_to_dict(badge) for badge in badges], indent=2))
         return 0
     if args.markdown:
-        print(format_markdown_table(BADGES))
+        print(format_markdown_table(badges))
         return 0
-    for badge in BADGES:
+    for badge in badges:
         print(format_badge(badge))
         print()
     return 0
@@ -156,6 +167,22 @@ def build_parser() -> argparse.ArgumentParser:
         help="emit a Markdown table",
     )
     list_parser.set_defaults(func=cmd_list)
+    earner_group = list_parser.add_mutually_exclusive_group()
+    earner_group.add_argument(
+        "--self-earnable",
+        action="store_true",
+        help="only badges you can earn without other people",
+    )
+    earner_group.add_argument(
+        "--needs-others",
+        action="store_true",
+        help="only badges that depend on other people",
+    )
+    list_parser.add_argument(
+        "--tiered",
+        action="store_true",
+        help="only badges that have multiple tiers",
+    )
 
     check_parser = subparsers.add_parser(
         "check",

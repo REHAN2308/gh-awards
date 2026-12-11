@@ -135,3 +135,21 @@ def badge_to_dict(badge: Badge) -> dict:
         "unit": badge.unit,
         "self_earnable": badge.self_earnable,
     }
+
+
+def select_badges(
+    badges: tuple[Badge, ...],
+    self_earnable: bool | None = None,
+    tiered: bool | None = None,
+) -> list[Badge]:
+    """Filter ``badges`` by earner and tier characteristics.
+
+    ``None`` for either argument means "do not filter on this field".
+    """
+
+    result = list(badges)
+    if self_earnable is not None:
+        result = [badge for badge in result if badge.self_earnable == self_earnable]
+    if tiered is not None:
+        result = [badge for badge in result if bool(badge.tiers) == tiered]
+    return result
