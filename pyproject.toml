@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "gh-awards"
+version = "0.1.0"
+description = "A dependency-free CLI for tracking GitHub achievement badges."
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "MIT" }
+authors = [{ name = "Rehan Hussain" }]
+keywords = ["github", "achievements", "badges", "cli"]
+
+[project.scripts]
+gh-awards = "gh_awards.cli:main"
+
+[tool.setuptools]
+packages = ["gh_awards"]
